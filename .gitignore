@@ -1,0 +1,46 @@
+# I'm inconsistant and once something works I'd rather not touch it 
+# unless it breaks, below are all my data and config folders for the 
+# various containers in this repo, you'll notice that I changed my 
+# mind a few times, this is just to stop me leaking my secrets.
+
+# various env naming schemes 
+*.env
+.env
+env.*
+.env.*
+!*.env.sample
+!.env.sample
+
+# various config folders 
+config__*/
+config_*/
+data/
+config/
+config*/
+
+# data folders 
+*_data/
+*__data/
+data_*/
+data__*/
+
+# Media folders for jellyfin 
+shared__*/
+shared_*/
+
+# assets folders 
+assets/
+assets*/
+
+# Retired containers not being used
+.retired/
+
+# Hide all the caddy configs
+Caddyfile
+caddy/static/
+caddy/static_files/
+
+# Hide all the minecraft instances
+mc-*/
+
+files/files/
