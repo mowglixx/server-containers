@@ -14,6 +14,7 @@ All this needs to be obtained before spinning up a single container.
 
 - Docker
   - Docker Compose (should already come with docker)
+  - Quick install script: `curl -fsSL https://get.docker.com -o install-docker.sh`
 - SSH
   - root login disabled
   - interactive login (password login) disabled
@@ -50,10 +51,40 @@ docker compose logs --follow
 
 ### 4. Profit!
 
-when you have Caddy running you're free to start up some other containers, I recommend setting up [Authentik](https://goauthentik.io/) next for the ability to have Email invites for users and self serve password resets, [they also have a really great "Intergrations" section in there documentation for help with setting up oAuth/ldap login with *many, many apps*](https://integrations.goauthentik.io/media/jellyfin/)
+When you have Caddy running you're free to start up some other containers.
 
-## Server Copy Command if you need to copy files to your server
+### (Optional) Next Steps
+I recommend setting up [Authentik](https://goauthentik.io/) next for the ability to have Email invites for users and self serve password resets, [they also have a really great "Intergrations" section in there documentation for help with setting up oAuth/ldap login with *many, many apps*](https://integrations.goauthentik.io/media/jellyfin/)
+
+## Helpful commands
+
+### RSync Copy Command
+
+For if you need to copy files to your server from your workstation
 
 ```sh
 rsync -rltvzP --no-p --no-g /local/directory/ remotehostname:/remote/dircetory/
+
+# example
+rsync -rltvzP --no-p --no-g /home/cavedweller/Videos/DVDs/ remotehostname:/srv/containers/media/shared__media/movies/
 ```
+
+## Notable Containers
+
+### Authentik
+
+Provides an out the box authenticationg gateway for use with other containers. one username multiple services, think "Login with Google" but "Login with MyNetwork"
+
+[project](https://goauthentik.io/)
+
+### Docktail
+
+Basically Nginx for Tailscale, I know Caddy says that it's compatible with Tailscale but I couldn't get it to work and tbh I like the idea of keeping the proxy's seperate for internal/admin containers.
+
+[project](https://docktail.org/)
+
+### Jellyfin
+
+Basically your own Netflix, fill it with your legally ripped media and you can stream it to most devices, TV apps available, the lot!
+
+[project](https://jellyfin.org/)
