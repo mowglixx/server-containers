@@ -1,0 +1,30 @@
+
+# Mincraft doesn't *need* to be on the frontend network BUT it will come in handy if your 
+# modpack has dynmap or another web-app
+networks:
+  frontend:
+    external: true
+
+services:
+  minecraft:
+    image: itzg/minecraft-server:java17
+    container_name: mc-mekreate
+    tty: true
+    stdin_open: true
+    ports:
+      - "25565:25565"
+      # - "24454:24454/tcp" # Voice-mod
+      # - "24454:24454/udp"
+      # - "8123:8123" # Dynmap webui
+    networks:
+      - frontend
+    environment:
+      MEMORY: "8G"
+      EULA: "TRUE"
+      TYPE: "MODRINTH"
+      MODRINTH_MODPACK: "mekreate"
+      MODRINTH_VERSION: "1.5.5"
+      # REMOVE_OLD_MODS: "TRUE" # deletes the mods and re-downloads them on each server start
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

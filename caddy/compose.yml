@@ -1,0 +1,29 @@
+networks:
+  frontend:
+    external: true
+
+services:
+  caddy:
+    # image: caddy:latest
+    build: .
+    container_name: caddy
+    restart: unless-stopped
+    # command: caddy start --config /etc/caddy/Caddyfile --adapter caddyfile
+    env_file: .env
+    environment:
+      - ZEROSSL_EAB_KID=${ZEROSSL_EAB_KID}
+      - ZEROSSL_EAB_HMAC=${ZEROSSL_EAB_HMAC}
+      - CLOUDFLARE_API_TOKEN=${CLOUDFLARE_API_TOKEN}
+    networks:
+      - frontend
+    ports:
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - ./caddy_data:/data
+      - caddy_config:/config
+      - ./static_files:/static:ro
+
+volumes:
+  caddy_config:

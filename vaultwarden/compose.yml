@@ -1,0 +1,18 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    restart: unless-stopped
+    networks:
+      - frontend
+    volumes:
+      - ./vaultwarden__data:/data
+    env_file:
+      - .env
+    # ports:
+    #   - "80:80" # Web UI
+    
+
+networks:
+  frontend:
+    external: true

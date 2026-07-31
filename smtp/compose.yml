@@ -1,0 +1,16 @@
+services:
+  mail:
+    image: fedorage/mailjet:latest
+    hostname: mail
+    container_name: mail
+    # ports:
+    #  - "25:25"
+    env_file:
+      - mailjet.env
+    networks:
+      - frontend
+    restart: unless-stopped
+
+networks:
+  frontend:
+    external: true

@@ -8,8 +8,15 @@
 .env
 env.*
 .env.*
+
+# exclude the samples
 !*.env.sample
 !.env.sample
+
+# In progress containers not being used / 
+.beta/
+# Retired containers not being used
+.retired/
 
 # various config folders 
 config__*/
@@ -32,15 +39,18 @@ shared_*/
 assets/
 assets*/
 
-# Retired containers not being used
-.retired/
 
 # Hide all the caddy configs
 Caddyfile
 caddy/static/
 caddy/static_files/
 
-# Hide all the minecraft instances
+# Hide all the minecraft instances except the example
 mc-*/
+!mc-*-example/
 
+# Hide Files from the public files container (My files, mine!)
 files/files/
+
+# Authentik Templates
+authentik/custom-templates/

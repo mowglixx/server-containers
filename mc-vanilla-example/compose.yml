@@ -1,0 +1,20 @@
+networks:
+  frontend:
+    external: true
+
+services:
+  minecraft:
+    image: itzg/minecraft-server:latest
+    container_name: mc-vanilla
+    tty: true
+    stdin_open: true
+    ports:
+      - "25566:25565"
+    networks:
+      - frontend
+    environment:
+      MEMORY: "6G" # Should be plenty for a vanilla server
+      EULA: "TRUE"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

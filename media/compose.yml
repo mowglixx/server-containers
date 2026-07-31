@@ -1,0 +1,40 @@
+
+# 
+# Name:  Media Server stack
+# Description:  Possibly the best setup for media...
+# 
+
+############################################ Volumes
+volumes:
+  cache__jellyfin: 
+
+############################################ Networks
+networks:
+  frontend:
+    external: true
+
+########################################### Services
+services:
+  jellyfin:
+  # media server
+    image: lscr.io/linuxserver/jellyfin:latest
+    container_name: jellyfin
+    # user: 1000:1000
+    # user: "${PUID:-1000}:${PGID:-1000}" # uncomment to use environment variables for user and group ID
+    restart: always
+    networks:
+      - frontend
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Europe/London
+      - PORT=8096 #optional
+    ports:
+      # - 8096:8096
+      - 1900:1900/udp
+      - 7359:7359/udp
+    volumes:
+      - ./shared__media:/user_media:ro
+      - ./config__jellyfin:/config
+      - ./config__jellyfin_web:/jellyfin/jellyfin-web
+      - cache__jellyfin:/cache

@@ -1,0 +1,101 @@
+services:
+  postgresql:
+    image: docker.io/library/postgres:16-alpine
+    container_name: auth_db
+    env_file:
+    - .env
+    networks:
+      - frontend
+    environment:
+      POSTGRES_DB: ${PG_DB:-authentik}
+      POSTGRES_PASSWORD: ${PG_PASS:?database password required}
+      POSTGRES_USER: ${PG_USER:-authentik}
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_period: 20s
+      test:
+      - CMD-SHELL
+      - pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}
+      timeout: 5s
+    restart: unless-stopped
+    volumes:
+    - database:/var/lib/postgresql/data
+  server:
+    command: server
+    container_name: auth_server
+    networks:
+      - frontend
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    env_file:
+    - .env
+    environment:
+      AUTHENTIK_POSTGRESQL__HOST: postgresql
+      AUTHENTIK_POSTGRESQL__NAME: ${PG_DB:-authentik}
+      AUTHENTIK_POSTGRESQL__PASSWORD: ${PG_PASS}
+      AUTHENTIK_POSTGRESQL__USER: ${PG_USER:-authentik}
+      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?secret key required}
+    image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2026.5.4}
+    # ports:
+    # - ${COMPOSE_PORT_HTTP:-9000}:9000
+    # - ${COMPOSE_PORT_HTTPS:-9443}:9443
+    restart: unless-stopped
+    shm_size: 512mb
+    volumes:
+    - ./data:/data
+    - ./custom-templates:/templates
+  worker:
+    command: worker
+    container_name: auth_worker
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    networks:
+      - frontend
+    env_file:
+    - .env
+    environment:
+      AUTHENTIK_POSTGRESQL__HOST: postgresql
+      AUTHENTIK_POSTGRESQL__NAME: ${PG_DB:-authentik}
+      AUTHENTIK_POSTGRESQL__PASSWORD: ${PG_PASS}
+      AUTHENTIK_POSTGRESQL__USER: ${PG_USER:-authentik}
+      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?secret key required}
+    image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2026.5.4}
+    restart: unless-stopped
+    shm_size: 512mb
+    user: root
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+    - ./data:/data
+    - ./custom-templates:/templates
+
+
+    # STUPID BUT REQUIRED!!!
+    # you need to add the outpost in authentik, steal it's key, 
+    # take down the authentik stack then, rm the container authentik
+    # created then restart the stack with this container included and 
+    # add the key in the .env file under LDAP_AUTHENTIK_TOKEN.
+  # authentik_ldap:
+  #   container_name: auth_ldap
+  #   image: ghcr.io/goauthentik/ldap:${AUTHENTIK_TAG:-2026.5.4}
+  #   # Optionally specify the container's network, which must be able to reach the core authentik server.
+  #   networks:
+  #     - frontend
+  #   env_file:
+  #   - .env
+  #   environment:
+  #     - AUTHENTIK_TOKEN=${LDAP_AUTHENTIK_TOKEN}
+  #   # ports:
+  #   #     - 389:3389 # unencrypted
+  #   #     - 636:6636 # encrypted
+
+volumes:
+  database:
+    driver: local
+
+
+networks:
+  frontend:
+    external: true

@@ -1,0 +1,88 @@
+#######################################################################################
+#
+# Global Conf
+#
+#######################################################################################
+{
+	https_port 443
+	email email@example.com
+	acme_ca https://acme.zerossl.com/v2/DV90
+	acme_eab {
+		key_id {$ZEROSSL_EAB_KID}
+		mac_key {$ZEROSSL_EAB_HMAC}
+	}
+}
+
+#######################################################################################
+#
+# Imports
+#
+#######################################################################################
+
+(self_signed_proxy) {
+	reverse_proxy {args[0]} {
+		transport http {
+			tls_insecure_skip_verify
+		}
+	}
+}
+
+(authentik_protected_route) {
+	route {
+		# always forward outpost path to actual outpost
+		reverse_proxy /outpost.goauthentik.io/* http://auth_server:9000
+
+		# forward authentication to outpost
+		forward_auth http://auth_server:9000 {
+			uri /outpost.goauthentik.io/auth/caddy
+
+			# capitalization of the headers is important, otherwise they will be empty
+			copy_headers X-Authentik-Username X-Authentik-Groups X-Authentik-Entitlements X-Authentik-Email X-Authentik-Name X-Authentik-Uid X-Authentik-Jwt X-Authentik-Meta-Jwks X-Authentik-Meta-Outpost X-Authentik-Meta-Provider X-Authentik-Meta-App X-Authentik-Meta-Version
+			# Add the 'authorization' header to the list if you need proxy providers which
+			# send a custom HTTP-Basic Authentication header based on values from authentik
+
+			# optional, in this config trust all private ranges, should probably be set to the outposts IP
+			trusted_proxies private_ranges
+		}
+
+		# actual site configuration below, for example
+		reverse_proxy {args[0]}
+	}
+}
+
+#######################################################################################
+#
+# Public Internet
+#
+#######################################################################################
+# Wildcard and TLD
+*.example.com, example.com {
+	tls {
+		dns cloudflare {$CLOUDFLARE_API_TOKEN}
+	}
+	respond "Silence is golden" 404
+}
+
+auth.example.com {
+	reverse_proxy http://auth_server:9000
+}
+
+media.example.com {
+	reverse_proxy http://jellyfin:8096
+}
+
+share.example.com {
+	reverse_proxy http://files:8080
+}
+
+vault.example.com {
+	reverse_proxy http://vaultwarden:80
+}
+
+proxmox.example.com {
+	import self_signed_proxy https://10.4.20.50:8006
+}
+
+papers.example.com {
+	reverse_proxy http://papers:8000
+}

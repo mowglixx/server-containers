@@ -1,0 +1,40 @@
+# 
+# Name:  Dockhard
+# Description:  Simple Container management
+# 
+
+services:
+  dockhand:
+    image: fnsys/dockhand:latest
+    container_name: dockhand
+    restart: unless-stopped
+    networks:
+      - frontend
+    # ports:
+    #   - 3000:3000
+    environment:
+      - HOST=0.0.0.0
+      - PORT=3000
+      # SSL_CERT_FILE=*nothing* is *meant* to fix an issue with "insecure" 
+      # smtp server connections to the smtp relay but it just seems 
+      # to unset a value and nothing else, it still tries to create a 
+      # STARTTLS connection on 465 instead of sticking to the port 25
+      # when trying to create an email notification channel
+      # Workaround: Use a Discord WebHook for notifications 
+      #             and subcribe the environemnt to the channel
+      - SSL_CERT_FILE= 
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - dockhand_data:/app/data
+    labels:
+      - "docktail.service.enable=true"
+      - "docktail.service.name=containers"
+      - "docktail.service.port=3000"
+      - "docktail.service.service-port=443"
+      - "docktail.service.network=frontend"
+volumes:
+  dockhand_data:
+
+networks:
+  frontend:
+    external: true
